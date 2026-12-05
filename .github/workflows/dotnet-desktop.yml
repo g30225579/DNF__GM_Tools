@@ -1,0 +1,27 @@
+name: Build GM Tool
+
+on:
+  workflow_dispatch: # 支持在网页上手动点击触发编译
+
+jobs:
+  build:
+    runs-on: windows-latest # 使用 GitHub 免费的云端 Windows 环境
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restore NuGet packages
+        run: nuget restore AY.DNF.GMTool.sln
+
+      - name: Build Solution
+        run: msbuild AY.DNF.GMTool.sln /p:Configuration=Release /p:Platform="Any CPU"
+
+      - name: Upload Compiled EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: DNF-GM-Tool-Release
+          path: AY.DNF.GMTool/bin/Release/
